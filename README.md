@@ -14,3 +14,7 @@ progress.setState({ value: 50 });
 progress.setState({ animated: true });
 progress.setState({ hidden: false });
 ```
+
+## Live demo
+
+<https://dlazder.github.io/ozon-test-task/>
