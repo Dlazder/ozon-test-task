@@ -1,29 +1,33 @@
-const progress = document.querySelector('.progress');
-const valueInput = document.querySelector('.control:nth-child(1)');
-const animateToggle = document.querySelector('.control:nth-child(2)');
-const hideToggle = document.querySelector('.control:nth-child(3)');
+const DEFAULT_VALUE = 75;
+const progressElement = document.querySelector('.progress');
+const valueInput = document.querySelector('.control:nth-child(1) input');
+const animateToggle = document.querySelector('.control:nth-child(2) input');
+const hideToggle = document.querySelector('.control:nth-child(3) input');
 
+valueInput.value = DEFAULT_VALUE;
 
-animateToggle.addEventListener('click', (e) => {
-	if (e.target.checked) {
-		progress.classList.add('animated');
-	} else progress.classList.remove('animated');
-})
+const progress = new Progress(progressElement, {
+	value: DEFAULT_VALUE,
+	animated: animateToggle.checked,
+	hidden: hideToggle.checked,
+});
 
-hideToggle.addEventListener('click', (e) => {
-	if (e.target.checked) {
-		progress.classList.add('hidden');
-	} else progress.classList.remove('hidden');
-})
+valueInput.addEventListener('input', () => {
+	const digits = valueInput.value.replace(/\D/g, '').slice(0, 3);
+	const value = digits === '' ? 0 : Math.min(100, Number(digits));
 
-valueInput.addEventListener('input', (e) => {
-	let digits = e.target.value.replace(/\D/g, '');
+	valueInput.value = digits === '' ? '' : String(value);
+	progress.setState({ value });
+});
 
-	if (Number(digits) > 100) digits = '100';
+valueInput.addEventListener('blur', () => {
+	valueInput.value = String(progress.value);
+});
 
-	e.target.value = digits;
+animateToggle.addEventListener('change', () => {
+	progress.setState({ animated: animateToggle.checked });
+});
 
-	if (progress.classList.contains('animated')) return
-
-	progress.style.setProperty('--value', Number(digits) || 0);
-})
+hideToggle.addEventListener('change', () => {
+	progress.setState({ hidden: hideToggle.checked });
+});
